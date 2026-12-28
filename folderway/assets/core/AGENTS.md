@@ -21,10 +21,18 @@ Start with `CONTEXT.md`: it says where each kind of task goes and what to read f
 - The state stands at the end: `-draft`, `-v2`, `-final`.
 
 ## What the files do not make obvious
-- [Fill in: facts a newcomer would get wrong. Delete this section if there are none]
+- [Fill in: facts a newcomer would get wrong, such as what an empty field means, or what is kept in another system. Delete this section if there are none]
+
+## Remember
+Before a session ends, write down what the next one needs, each thing in its one home:
+- a decision in `decisions/log.md`, a result in `output/` or its record, and where work stopped under Next in the report or record
+- a correction from a person as one line under Proposed in `shared/rules.md`
+- a wish, a figure or a fact in {{MEMORY}}
+
+A new session starts from these files, not from what an earlier one said.
 
 ## Commands
-- Check the structure: `python tools/check.py`. Show the state of the work: `python tools/check.py --status`, or `--page` for a page that anybody can open. Use `python3` or `py` where that is the name.
+- Check the structure: `python tools/check.py`. Show the state of the work: `python tools/check.py --status`, `--page` for a page that anybody can open, or `--tokens` for how much each task reads. Use `python3` or `py` where that is the name.
 - [Fill in: only commands that were run and work, such as start, test and build. Delete this line if there are none]
 
 ## Rules

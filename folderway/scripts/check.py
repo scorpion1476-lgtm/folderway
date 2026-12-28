@@ -5,6 +5,7 @@
     python tools/check.py --status   show the state of steps, areas and records
     python tools/check.py --index    build every _index.md again
     python tools/check.py --page     write overview.html, a page that anybody can open
+    python tools/check.py --tokens   estimate how much each task reads, against the whole project
 """
 import argparse
 import datetime
@@ -18,12 +19,14 @@ from pathlib import Path
 
 NEEDED = ["AGENTS.md", "CLAUDE.md", "CONTEXT.md", "prompts", "reports", "shared", "templates", "decisions/log.md", "reference", ".gitignore", ".claude/settings.json"]
 SKIP = {"node_modules", "archive", "templates", "raw", "reference", "dist", "build", "vendor", "venv", "__pycache__"}
-SHELVES = {"records": "*/CONTEXT.md", "knowledge": "*/*.md", "teams": "**/*.md", "docs/map": "*/*.md"}
+SHELVES = {"records": "*/CONTEXT.md", "knowledge": "*/*.md", "memory": "*.md", "teams": "**/*.md", "docs/map": "*/*.md"}
 STATES = ("new", "active", "waiting", "closed")
 SECRET = re.compile(r"(^|/)(\.env(\.(?!example$).+)?|.+\.(pem|key))$")
 LINK = re.compile(r"\[[^\]]*\]\((<[^>]+>|[^)\s]+)\)")
 PARTS = ("Reads", "Does", "Writes", "Checked by")
 BUILT = "Built by `python tools/check.py --index`"
+TEXT = set(".md .txt .csv .tsv .json .yaml .yml .toml .ini .xml .html .css .js .jsx .ts .tsx .py .java .cs .go .rs .rb .php .c .h .cpp .swift .kt .sql .sh .ps1 .tex".split())
+NOISE = SKIP - {"archive", "templates", "raw", "reference"}
 LIMIT = 8000        # tokens that one step may load, at about four letters each
 
 
@@ -202,6 +205,59 @@ def loaded(p, body):
     return size // 4
 
 
+def weight(p):
+    """About how many tokens one text file is. Other files count as nothing."""
+    try:
+        return len(read(p)) // 4 if p.suffix.lower() in TEXT and p.stat().st_size < 5_000_000 else 0
+    except OSError:
+        return 0
+
+
+def everything(root):
+    todo = [root]
+    while todo:
+        folder = todo.pop()
+        try:
+            inside = list(folder.iterdir())
+        except OSError:
+            continue
+        for p in inside:
+            if p.is_symlink() or p.name.startswith("."):
+                continue
+            if p.is_dir():
+                if p.name not in NOISE:
+                    todo.append(p)
+            elif weight(p):
+                yield p
+
+
+def tokens(root):
+    """What each kind of task reads, against reading every text file of the project."""
+    found = [(p, weight(p)) for p in everything(root)]
+    whole = sum(n for _, n in found)
+    start = sum(weight(root / n) for n in ("AGENTS.md", "CONTEXT.md") if (root / n).exists())
+    rows = []
+    for _, p in working(root):
+        card = p / "CONTEXT.md"
+        if card.exists():
+            body = read(card)
+            given = [(p / t).resolve() for t in re.findall(r"`([^`\s]+/)`", section(body, "Reads")) if t.endswith("output/")]
+            rows.append((p.relative_to(root).as_posix(), loaded(card, body) + sum(weight(f) for d in given if d.is_dir() for f in d.iterdir() if f.is_file())))
+    for shelf, one in (("records", "one record"), ("knowledge", "one note"), ("memory", "one note")):
+        if ours(root, shelf):
+            size = [weight(p) for p in (root / shelf).glob(SHELVES[shelf]) if p.name not in ("_index.md", "README.md")]
+            if size:
+                rows.append((f"{shelf}, {one}", weight(root / shelf / "_index.md") + max(size)))
+    print(f"{'Every text file':<34}{whole:>10,}   in {len(found)} files")
+    print(f"{'The map alone':<34}{start:>10,}")
+    for name, n in rows:
+        n += start
+        print(f"{name:<34}{n:>10,}   " + (f"{100 - n * 100 / whole:.0f}% less" if n < whole else "no saving yet: the project is still small"))
+    print("\nAn estimate, in tokens of about four letters. Each task includes the map. Word, Excel, PDF files and pictures are not counted,"
+          "\nand no AI reads every file for every task, so this shows the most that can be saved, not your bill.")
+    return 0
+
+
 def check(root):
     bad = [f"Missing: {n}" for n in NEEDED if not (root / n).exists()]
     start, claude = root / "AGENTS.md", root / "CLAUDE.md"
@@ -271,12 +327,15 @@ def main():
     p.add_argument("--status", action="store_true")
     p.add_argument("--index", action="store_true")
     p.add_argument("--page", action="store_true")
+    p.add_argument("--tokens", action="store_true")
     args = p.parse_args()
     root = Path(args.folder).resolve()
     if args.index:
         index(root)
         print("Lists built.")
         return 0
+    if args.tokens:
+        return tokens(root)
     if args.page:
         return page(root)
     return status(root) if args.status else check(root)

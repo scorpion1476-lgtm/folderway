@@ -17,16 +17,20 @@
   <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4">Watch the film with sound (54 seconds)</a>
 </p>
 
-Your AI is brilliant, but it does not know your project. So you explain it, again and again. Folderway sets up your project folder so that the AI reads one short map, finds where a task belongs, and opens only the files it needs.
+Every new session, your AI starts with an empty head. It opens file after file to find its way, and every file costs tokens. Folderway gives it a map and a memory, as plain files inside your project. The AI reads one short map, finds where a task belongs, and opens only the files it needs.
 
-It is a skill for Claude Code and other AI tools that read `SKILL.md`. It makes plain folders and text files. There is no server, no account and nothing to pay.
+It is a skill for Claude Code and other AI tools that read `SKILL.md`. It makes plain folders and text files. There is no database, no extra notes app, no plugin, no server and no account. Nothing to pay either.
 
 [Download the skill](https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway.zip) · [Ready-made prompts](prompts)
 
 ## What you get
 
 - **One map.** `AGENTS.md` says what the project is and where things are. `CLAUDE.md` and `GEMINI.md` only point to it.
-- **Only the parts you need.** Steps, areas of work, records, knowledge, a brand library, a map of teams, a map of code. Pick one or several.
+- **A second brain.** Facts, decisions, rules and results are written down, each in its own place, and the next session starts from them. When a note lacks a detail, the AI looks in the original before it says that something is not known.
+- **Fewer tokens.** Each task names what to read and what to leave out. One command estimates how much each task reads in your own project.
+- **One AI for all the steps.** It follows numbered folders, and a person or a new session checks each result. No new agent for every step.
+- **Any AI.** Claude, ChatGPT, Gemini and others can read the same plain files.
+- **Only the parts you need.** Steps, areas of work, records, knowledge, a memory, a brand library, a map of teams, a map of code. Pick one or several.
 - **Nothing overwritten.** In a project that already exists, the set-up only adds what is missing.
 - **Safe rearranging.** You see every planned move first. After your yes it makes a backup, moves everything or nothing, compares every file, and can undo the moves.
 - **A checker.** It finds dead links, open questions, missing parts and password files in git.
@@ -41,11 +45,26 @@ Client Proposals/
     02-draft/
     03-review/
   records/          one folder for each client
+  memory/           what earlier sessions learned
   brand/            logos, pictures, how things look
   shared/           rules that hold for every task
   decisions/        what was decided, when and why
   tools/check.py    checks it all
 ```
+
+## How many tokens does it save?
+
+It depends on your project. A published test of the method that Folderway follows compared two ways to answer questions about 48 earlier conversations ([The Cost of Remembering](https://github.com/RinDig/cost-of-remembering), 2026, 39 questions):
+
+| For each question | Whole history in the prompt | Folders |
+|---|---|---|
+| Tokens read | 184,186 | 5,314 (97% fewer) |
+| Cost | $0.37 | $0.018 (95% less) |
+| Right answers | 34 of 39 | 29 of 39 |
+
+Filing the conversations cost about $2.46 once, which is won back after about seven questions. The authors call the difference in right answers too small to prove in a test of this size, but it is there. In the wrong answers that we looked at, a detail had often been left out of the notes. So Folderway's memory keeps exact figures and the originals. That addition has not been measured yet.
+
+See your own numbers: `python3 tools/check.py --tokens`
 
 ## Install
 
@@ -73,8 +92,9 @@ Say it in your own words, or start from a prompt:
 | Start a new project | [2-new-project.md](prompts/2-new-project.md) |
 | Add the structure to a project that is already running | [3-running-project.md](prompts/3-running-project.md) |
 | Rearrange an old, messy project | [4-rearrange.md](prompts/4-rearrange.md) |
+| Test the map with a fresh session | [5-fresh-test.md](prompts/5-fresh-test.md) |
 
-Try the last one on a copy of your project first.
+Try rearranging on a copy of your project first.
 
 ### Without an AI
 
@@ -82,12 +102,13 @@ The scripts also run by themselves. They need Python 3.10 or newer and nothing e
 
 ```bash
 # see what would be added, and change nothing
-python3 folderway/scripts/setup.py "My Project" --stages "brief,draft,review" --kind records,brand --dry-run
+python3 folderway/scripts/setup.py "My Project" --stages "brief,draft,review" --kind records,memory --dry-run
 
 # inside the project: check it, show the state, write the page
 python3 tools/check.py
 python3 tools/check.py --status
 python3 tools/check.py --page
+python3 tools/check.py --tokens
 
 # move files by a list with the columns old,new,why (add --apply to do it, --undo to put it back)
 python3 folderway/scripts/move.py "My Project" list.csv
@@ -103,11 +124,12 @@ The tests run on Windows, Mac and Linux whenever the skill, its prompts or its t
 - The backup is made on the same disk. It leaves out folders that can be made again, such as `node_modules`.
 - Undo puts the files back. Texts that were corrected after the move come from the backup.
 - It does not search Word, Excel or PDF files for links to moved files.
+- The memory is only as good as what is written into it. Ask the AI to file what matters before you close a session.
 - It is not made for many people changing the same file at the same moment.
 
 ## Credit
 
-Folderway follows the [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott, and the open templates of [icm-architect](https://github.com/RinDig/icm-architect). That project also builds and restructures workspaces, and is worth a look. This one is separate and not connected to its authors.
+Folderway follows the [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott, and the open templates of [icm-architect](https://github.com/RinDig/icm-architect). That project also builds and restructures workspaces, and is worth a look. The fresh check of a result and the place for proposed rules follow ideas in [agentless](https://github.com/RinDig/agentless). This one is separate and not connected to its authors.
 
 The film was made on one Mac with open models: pictures with Z-Image, moving shots with LTX-2.5, the voice with Kokoro and the music with ACE-Step.
 

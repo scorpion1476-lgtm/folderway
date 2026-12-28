@@ -22,6 +22,8 @@ KINDS = {
     "knowledge": ("- `knowledge/`: what we know, in small linked notes, with their sources.",
                   "| Answer from what we know | `knowledge/_index.md` | `essentials/`, then the notes that fit | Raw sources, unless a quote is checked |\n"
                   "| Work through a new source | `knowledge/sources/` | `knowledge/README.md` and that source | Other sources |"),
+    "memory": ("- `memory/`: what came up in earlier sessions and a later one needs, in short dated notes.",
+               "| Remember something for later, or recall it | `memory/_index.md` | `memory/README.md`, then the one or two notes that fit | Other notes, and `raw/` unless a detail is missing |"),
     "organisation": ("- `teams/`: how each team works, its regular work and its data. `patterns/`: what three teams or more have in common.",
                      "| See or describe how a team works | `teams/_index.md` | That team's cards | Other teams |"),
     "brand": ("- `brand/`: logos, pictures, icons, starters, and how our work looks.",
@@ -30,7 +32,7 @@ KINDS = {
              "| Change the code | `docs/map/effects.md` | The cards it names, then the code | Cards that are not affected |"),
 }
 EMPTY = {"knowledge": ["knowledge/essentials", "knowledge/concepts", "knowledge/claims", "knowledge/plans", "knowledge/sources/raw"],
-         "organisation": ["patterns"], "brand": ["brand/logos", "brand/pictures", "brand/icons", "brand/starters"], "code": ["docs/map/things", "docs/map/actions"]}
+         "memory": ["memory/raw"], "organisation": ["patterns"], "brand": ["brand/logos", "brand/pictures", "brand/icons", "brand/starters"], "code": ["docs/map/things", "docs/map/actions"]}
 
 
 def checker():
@@ -76,7 +78,8 @@ def wanted(root, args):
     for k in kinds:
         routes += [KINDS[k][1].format(area=a[:1].upper() + a[1:], slug=s) for a, s in areas] if k == "areas" else [KINDS[k][1]]
     fill = {"NAME": args.name or root.name, "ABOUT": args.about or "[Fill in: what this project is for, in one or two sentences]",
-            "WHERE": "".join(KINDS[k][0] + "\n" for k in kinds), "ROUTES": "".join(r + "\n" for r in routes)}
+            "WHERE": "".join(KINDS[k][0] + "\n" for k in kinds), "ROUTES": "".join(r + "\n" for r in routes),
+            "MEMORY": "`memory/`, by the rules in its `README.md`" if "memory" in kinds else "the record, note or file it belongs to"}
 
     def put(body, **more):
         return re.sub(r"\{\{(\w+)\}\}", lambda m: {**fill, **more}[m.group(1)], body)
@@ -139,8 +142,8 @@ def setup(root, args):
     ignore = root / ".gitignore"
     old = CHECK.read(ignore) if ignore.exists() else ""
     have = {x.strip().strip("/") for x in old.splitlines()}
-    new = [x for x in IGNORE + (PRIVATE + [d.split("/")[0] + "/" for k, d in (("steps", "stages"), ("areas", "areas"), ("records", "records"),
-           ("knowledge", "knowledge"), ("organisation", "teams"), ("organisation", "patterns"), ("brand", "brand")) if k in kinds] + (["docs/map/"] if "code" in kinds else []) if args.private else [])
+    new = [x for x in IGNORE + (["memory/raw/"] if "memory" in kinds else []) + (PRIVATE + [d.split("/")[0] + "/" for k, d in (("steps", "stages"), ("areas", "areas"), ("records", "records"),
+           ("knowledge", "knowledge"), ("memory", "memory"), ("organisation", "teams"), ("organisation", "patterns"), ("brand", "brand")) if k in kinds] + (["docs/map/"] if "code" in kinds else []) if args.private else [])
            if x.strip("/") not in have]
     if new and ignore.exists() and ignore.read_bytes()[:2] in (b"\xff\xfe", b"\xfe\xff"):
         print("Skipped   .gitignore: it is saved as UTF-16, which git cannot read. Save it as UTF-8 and run this again")

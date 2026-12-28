@@ -21,6 +21,7 @@ One job: [Fill in: the single thing this step does]
 
 ## Checked by
 - [Fill in: one check by a person or a script, stated as something they do]
+- When an AI checks, it is a new session that did not do the work. It gets the result, the inputs and the rules, and corrects nothing itself.
 
 A person can correct the file in `output/`. The next step reads whatever is there. The result of the check goes in `output/check.md`, also when a person did it: the first line is `pass`, or `fail:` with the reason. After a fail, the work stops here.
 

@@ -1,6 +1,6 @@
 ---
 name: folderway
-description: Set up or tidy a project folder so that Claude, or any other AI, finds the right rules and files for every task. Can also rearrange an existing project, with a preview, a backup and an undo. Covers work in fixed steps, areas of work, records, knowledge collections, a brand library, a map of an organisation and a map of code, with templates, decisions, reports and a checker. Use when someone asks for Folderway, or to start, set up, organise, restructure or check a project folder.
+description: Set up or tidy a project folder so that Claude, or any other AI, finds the right rules and files for every task. Can also rearrange an existing project, with a preview, a backup and an undo. Covers work in fixed steps, areas of work, records, knowledge collections, a memory that later sessions read, a brand library, a map of an organisation and a map of code, with templates, decisions, reports and a checker. Use when someone asks for Folderway, for a second brain or memory in the project, to read fewer tokens, or to start, set up, organise, restructure or check a project folder.
 ---
 
 # Folderway
@@ -31,11 +31,14 @@ Every project gets the core: rules, routing, `shared/`, `templates/`, `prompts/`
 | Different kinds of work side by side, such as writing and production | `--areas "writing,production"` |
 | People, clients, projects or meetings that are looked up and updated | `--kind records` |
 | Knowledge from talks, papers or research, used for texts and courses | `--kind knowledge` |
+| Facts, wishes and figures from earlier sessions that a later one needs, as a second brain | `--kind memory` |
 | Logos, pictures and rules for how things look | `--kind brand` |
 | How teams work, and where AI could help | `--kind organisation` |
 | Software that others will change | `--kind code` |
 
 The best shape is the one the person would use by hand, because they must find things in it too. Use their words for the folders. Three real steps are better than seven imagined ones. A long list belongs in one Excel or CSV file, not in many notes. If the whole job fits in one saved prompt, say so and set up nothing.
+
+When the person wants this conversation turned into a structure, read it for the steps that were done, where they stopped to check, and what they corrected. Steps become `stages/`, corrections become lines in `shared/rules.md`, and facts go to `memory/`. Show that list first. Leave out passwords, private paths and the raw text.
 
 ## Where it runs
 
@@ -56,7 +59,7 @@ The best shape is the one the person would use by hand, because they must find t
 3. **Ask once** if the folder already holds a project: say in plain words what will be added, and wait for a yes. A new or empty folder needs no question when they asked for the set-up.
 4. **Run it** without `--dry-run`.
 5. **Fill it.** Every open place is marked `[Fill in: ...]`. Fill it from what the person said and what is really in the folder, or delete the line. Never invent a rule, a name or a check. Run a command before writing it down. What only the person can answer is asked in one go, from `setup/questions.md`.
-6. **Check it:** `python3 "<folder>/tools/check.py"`. Then walk it as a newcomer: from `AGENTS.md`, is the right place for a task found with two more files at most? Can the state be told from the files alone?
+6. **Check it:** `python3 "<folder>/tools/check.py"`. Then walk it as a newcomer: from `AGENTS.md`, is the right place for a task found with two more files at most? Can the state be told from the files alone? The best proof is a new session that knows nothing: give it one real task and let it list what the files do not say. Each question is a line that is missing.
 7. **Report** what was added, what is still open and what was not checked.
 
 ## Tidy an existing project
@@ -68,9 +71,12 @@ When the person wants the files rearranged as well, follow [references/restructu
 ## Daily use
 
 - "Where are we?": `python3 tools/check.py --status`. For people without an AI, `--page` writes `overview.html`.
+- "How much does it read?": `python3 tools/check.py --tokens` compares each task with the whole project. It is an estimate, so pass on its last lines as well.
+- "Remember this": with `memory/`, follow `memory/README.md`. Without it, the fact goes to its record or note. Never only to the chat.
+- A person corrects a result: one line under Proposed in `shared/rules.md`. The person decides whether it becomes a rule.
 - Sharing with a team: `setup/share.md`.
-- New record, note, prompt or report: copy the file from `templates/`. After adding records or notes, run `python3 tools/check.py --index`.
-- A step ends at its check. The next step starts only after it passes, and reads what is in `output/`, also when a person has corrected it.
+- New record, note, prompt or report: copy the file from `templates/`. After adding records, notes or memories, run `python3 tools/check.py --index`.
+- A step ends at its check. An AI that checks is a new session, not the one that did the work. The next step starts only after it passes, and reads what is in `output/`, also when a person has corrected it.
 - A decision gets a line in `decisions/log.md` when it is made.
 - A rule that most tasks need belongs in `shared/`. What one task needs goes in its prompt. The same fact in two places: keep one and link to it.
 - Rules and templates show how to work. Old results do not, so do not copy their style.
