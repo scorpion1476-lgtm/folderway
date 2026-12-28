@@ -9,8 +9,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets"
-IGNORE = [".env", ".env.*", "!.env.example", "*.pem", "*.key", ".DS_Store", "Thumbs.db", "__pycache__/", "reference/", ".claude/settings.local.json"]
-PRIVATE = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONTEXT.md", "overview.html", ".claude/", "prompts/", "reports/", "shared/", "templates/", "decisions/", "setup/", "archive/", "tools/check.py"]
+IGNORE = [".env", ".env.*", "!.env.example", "*.pem", "*.key", ".DS_Store", "Thumbs.db", "__pycache__/", "/reference/", ".claude/settings.local.json"]      # a slash in front: only the folder at the top, never one of the same name inside the code
+PRIVATE = ["/AGENTS.md", "/CLAUDE.md", "/GEMINI.md", "CONTEXT.md", "/overview.html", "/.claude/", "/prompts/", "/reports/", "/shared/", "/templates/", "/decisions/", "/setup/", "/archive/", "/tools/check.py"]
 KINDS = {
     "steps": ("- `stages/`: the steps of the work, in order. Each has its own `CONTEXT.md` and `output/`.",
               "| Start or continue a run | `stages/`, the first step without a checked result | The `CONTEXT.md` of that step and what it names | Other steps |"),
@@ -142,8 +142,8 @@ def setup(root, args):
     ignore = root / ".gitignore"
     old = CHECK.read(ignore) if ignore.exists() else ""
     have = {x.strip().strip("/") for x in old.splitlines()}
-    new = [x for x in IGNORE + (["memory/raw/"] if "memory" in kinds else []) + (PRIVATE + [d.split("/")[0] + "/" for k, d in (("steps", "stages"), ("areas", "areas"), ("records", "records"),
-           ("knowledge", "knowledge"), ("memory", "memory"), ("organisation", "teams"), ("organisation", "patterns"), ("brand", "brand")) if k in kinds] + (["docs/map/"] if "code" in kinds else []) if args.private else [])
+    new = [x for x in IGNORE + (["memory/raw/"] if "memory" in kinds else []) + (PRIVATE + ["/" + d + "/" for k, d in (("steps", "stages"), ("areas", "areas"), ("records", "records"),
+           ("knowledge", "knowledge"), ("memory", "memory"), ("organisation", "teams"), ("organisation", "patterns"), ("brand", "brand")) if k in kinds] + (["/docs/map/"] if "code" in kinds else []) if args.private else [])
            if x.strip("/") not in have]
     if new and ignore.exists() and ignore.read_bytes()[:2] in (b"\xff\xfe", b"\xfe\xff"):
         print("Skipped   .gitignore: it is saved as UTF-16, which git cannot read. Save it as UTF-8 and run this again")
