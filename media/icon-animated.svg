@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Folderway"><style>
+.f,.b,.w,.l{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.f,.b,.w{stroke-dasharray:100 110;animation:7s cubic-bezier(.6,0,.2,1) infinite both}
+.w{animation-name:w}.f{animation-name:f}.b{animation-name:b}
+.l{stroke-dasharray:.1 200;animation:l 7s cubic-bezier(.5,0,.3,1) infinite both}
+.t{animation:t 7s cubic-bezier(.2,.8,.2,1) infinite both}
+@keyframes w{0%{stroke-dashoffset:101}18%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes f{0%,9%{stroke-dashoffset:101}27%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes b{0%,22%{stroke-dashoffset:101}34%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes l{0%,40%{stroke-dashoffset:0;opacity:0}42%{opacity:1}60%{stroke-dashoffset:-100;opacity:1}63%,64%{stroke-dashoffset:-100;opacity:0}65%{stroke-dashoffset:0;opacity:0}67%{opacity:1}85%{stroke-dashoffset:-100;opacity:1}88%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes t{0%,20%{opacity:0;transform:translateX(-10px)}38%,92%{opacity:1;transform:none}98%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.f,.b,.w,.t{animation:none}.l{display:none}}
+</style><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="12" y1="0" x2="126" y2="0"><stop stop-color="#2468ff"/><stop offset="1" stop-color="#7dbbff"/></linearGradient><linearGradient id="k" x2="0" y2="1"><stop stop-color="#1c1f27"/><stop offset=".5" stop-color="#08090c"/><stop offset="1"/></linearGradient><radialGradient id="h" cx=".78" cy=".55" r=".6"><stop stop-color="#1458ff" stop-opacity=".45"/><stop offset="1" stop-color="#1458ff" stop-opacity="0"/></radialGradient><linearGradient id="e" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient></defs><rect x="4" y="4" width="248" height="248" rx="58" fill="url(#k)"/><rect x="4" y="4" width="248" height="248" rx="58" fill="url(#h)"/><rect x="5" y="5" width="246" height="246" rx="57" fill="none" stroke="url(#e)" stroke-width="2"/><g transform="translate(33 50) scale(1.38)"><path class="b" pathLength="100" d="M12 85a11 11 0 0 0 11 11H97a11 11 0 0 0 11-11V76" stroke="#5b6475" stroke-width="7"/><path class="f" pathLength="100" d="M108 34V31a11 11 0 0 0-11-11H60L49 9H23A11 11 0 0 0 12 20V85" stroke="#ffffff" stroke-width="9"/><path class="w" pathLength="100" d="M12 58H34C52 58 50 42 66 42S84 55 100 55H126" stroke="url(#g)" stroke-width="9"/><path class="l" pathLength="100" d="M12 58H34C52 58 50 42 66 42S84 55 100 55H126" stroke="#fff" stroke-width="5"/></g></svg>

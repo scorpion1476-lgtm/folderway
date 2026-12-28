@@ -1,16 +1,26 @@
 <p align="center">
-  <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4"><img src="media/preview.webp" alt="Short film: how Folderway works" width="100%"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/folderway-dark.svg">
+    <img src="media/folderway-light.svg" alt="Folderway" width="460">
+  </picture>
 </p>
 
-# Folderway
+<h3 align="center">A clear way through your folders, for you and your AI.</h3>
 
-**A clear way through your folders, for you and your AI.**
+<p align="center">
+  <a href="https://github.com/scorpion1476-lgtm/folderway/actions/workflows/test.yml"><img src="https://github.com/scorpion1476-lgtm/folderway/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4"><img src="media/preview.webp" alt="Preview of the film: how Folderway works" width="100%"></a><br>
+  <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4">Watch the film with sound (54 seconds)</a>
+</p>
 
 Your AI is brilliant, but it does not know your project. So you explain it, again and again. Folderway sets up your project folder so that the AI reads one short map, finds where a task belongs, and opens only the files it needs.
 
 It is a skill for Claude Code and other AI tools that read `SKILL.md`. It makes plain folders and text files. There is no server, no account and nothing to pay.
 
-[Watch the film with sound](https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4) · [Download the skill](https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway.zip) · [Ready-made prompts](prompts)
+[Download the skill](https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway.zip) · [Ready-made prompts](prompts)
 
 ## What you get
 
