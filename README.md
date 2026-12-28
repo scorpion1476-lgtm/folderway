@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4"><img src="media/preview.webp" alt="Preview of the film: how Folderway works" width="100%"></a><br>
-  <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4">Watch the film with sound (54 seconds)</a>
+  <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4"><img src="media/preview.webp" alt="Preview of the film: an AI searches file after file, then follows a map straight to the right files" width="100%"></a><br>
+  <a href="https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway-film.mp4">Watch the film with sound (80 seconds)</a>
 </p>
 
 Every new session, your AI starts with an empty head. It opens file after file to find its way, and every file costs tokens. Folderway gives it a map and a memory, as plain files inside your project. The AI reads one short map, finds where a task belongs, and opens only the files it needs.
@@ -26,7 +26,7 @@ It is a skill for Claude Code and other AI tools that read `SKILL.md`. It makes 
 ## What you get
 
 - **One map.** `AGENTS.md` says what the project is and where things are. `CLAUDE.md` and `GEMINI.md` only point to it.
-- **A second brain.** Facts, decisions, rules and results are written down, each in its own place, and the next session starts from them. When a note lacks a detail, the AI looks in the original before it says that something is not known.
+- **A second brain.** Facts, decisions, rules and results are written down, each in its own place, and the next session starts from them. Choose the memory, and the AI also looks in the original text when a note lacks a detail, before it says that something is not known.
 - **Fewer tokens.** Each task names what to read and what to leave out. One command estimates how much each task reads in your own project.
 - **One AI for all the steps.** It follows numbered folders, and a person or a new session checks each result. No new agent for every step.
 - **Any AI.** Claude, ChatGPT, Gemini and others can read the same plain files.
@@ -54,7 +54,7 @@ Client Proposals/
 
 ## How many tokens does it save?
 
-It depends on your project. A published test of the method that Folderway follows compared two ways to answer questions about 48 earlier conversations ([The Cost of Remembering](https://github.com/RinDig/cost-of-remembering), 2026, 39 questions):
+It depends on your project. A published test of the method that Folderway follows compared two ways to answer a question about roughly 48 earlier conversations ([The Cost of Remembering](https://github.com/RinDig/cost-of-remembering), 2026, 39 questions):
 
 | For each question | Whole history in the prompt | Folders |
 |---|---|---|
@@ -62,7 +62,7 @@ It depends on your project. A published test of the method that Folderway follow
 | Cost | $0.37 | $0.018 (95% less) |
 | Right answers | 34 of 39 | 29 of 39 |
 
-Filing the conversations cost about $2.46 once, which is won back after about seven questions. The authors call the difference in right answers too small to prove in a test of this size, but it is there. In the wrong answers that we looked at, a detail had often been left out of the notes. So Folderway's memory keeps exact figures and the originals. That addition has not been measured yet.
+Filing the conversations cost about $2.46 once. By the authors' calculation, that is won back after about seven questions. Folders gave fewer right answers. The authors say that a test of this size cannot tell whether that difference is real or chance. In the wrong answers that we looked at, a detail had often been left out of the notes. So Folderway's memory keeps exact figures and the originals. That addition has not been measured yet.
 
 See your own numbers: `python3 tools/check.py --tokens`
 
@@ -104,14 +104,17 @@ The scripts also run by themselves. They need Python 3.10 or newer and nothing e
 # see what would be added, and change nothing
 python3 folderway/scripts/setup.py "My Project" --stages "brief,draft,review" --kind records,memory --dry-run
 
-# inside the project: check it, show the state, write the page
+# inside the project: check it, show the state, write the page, estimate the tokens
 python3 tools/check.py
 python3 tools/check.py --status
 python3 tools/check.py --page
 python3 tools/check.py --tokens
 
-# move files by a list with the columns old,new,why (add --apply to do it, --undo to put it back)
+# show what a list with the columns old,new,why would move. Add --apply to do it
 python3 folderway/scripts/move.py "My Project" list.csv
+
+# put it back, with the record that --apply wrote in decisions/
+python3 folderway/scripts/move.py "My Project" "My Project/decisions/moves-20261228-181137.csv" --undo
 ```
 
 ## Tested
@@ -129,9 +132,9 @@ The tests run on Windows, Mac and Linux whenever the skill, its prompts or its t
 
 ## Credit
 
-Folderway follows the [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott, and the open templates of [icm-architect](https://github.com/RinDig/icm-architect). That project also builds and restructures workspaces, and is worth a look. The fresh check of a result and the place for proposed rules follow ideas in [agentless](https://github.com/RinDig/agentless). This one is separate and not connected to its authors.
+Folderway follows the [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott, and the open templates of [icm-architect](https://github.com/RinDig/icm-architect). That project also builds and restructures workspaces, and is worth a look. The fresh check of a result and the place for proposed rules follow ideas in [agentless](https://github.com/RinDig/agentless). Folderway is separate from these projects and not connected to their authors.
 
-The film was made on one Mac with open models: pictures with Z-Image, moving shots with LTX-2.5, the voice with Kokoro and the music with ACE-Step.
+The film was made on one Mac. The voice (Qwen3-TTS) and the music (ACE-Step) come from open models. The pictures are animated graphics.
 
 ## Licence
 
