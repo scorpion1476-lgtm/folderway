@@ -1,5 +1,3 @@
-Folderway
-
 MIT License
 
 Copyright (c) 2026 Bharat Kumar
@@ -21,7 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-This skill follows the Interpretable Context Methodology and the open templates of
-icm-architect. Their own copyright and MIT licence are in LICENSE-ICM.txt, and both
-files stay with every copy.
