@@ -19,7 +19,7 @@
 
 Every new session, your AI starts with an empty head. It opens file after file to find its way, and every file costs tokens. Folderway gives it a map and a memory, as plain files inside your project. The AI reads one short map, finds where a task belongs, and opens only the files it needs.
 
-It is a skill for Claude Code and other AI tools that read `SKILL.md`. It makes plain folders and text files. There is no database, no extra notes app, no plugin, no server and no account. Nothing to pay either.
+It is a skill for Claude Code, Codex and other AI tools that read `SKILL.md`. It makes plain folders and text files. There is no database, no extra notes app, no plugin, no server and no account. Nothing to pay either.
 
 [Download the skill](https://github.com/scorpion1476-lgtm/folderway/releases/latest/download/folderway.zip) · [Ready-made prompts](prompts)
 
