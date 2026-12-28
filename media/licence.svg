@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="20" role="img" aria-label="Licence: MIT">
+  <title>Licence: MIT</title>
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#444D56"/><stop offset="1" stop-color="#24292E"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3B8BFF"/><stop offset="1" stop-color="#0B4FE0"/></linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M3 0h67v20H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z"/>
+  <path fill="url(#b)" d="M70 0h31a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H70z"/>
+  <g fill="none" stroke="#C9D1D9" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4v12M8 16h6M5.5 6h11M6.500 6l-2 5.200M6.500 6l2 5.200M15.500 6l-2 5.200M15.500 6l2 5.200"/><path d="M4.500 11.200a2 1.600 0 0 0 4 0zM13.500 11.200a2 1.600 0 0 0 4 0z"/></g>
+  <g fill="#fff" font-family="'DejaVu Sans',Verdana,Geneva,sans-serif" font-size="11"><text x="23" y="14" textLength="42" lengthAdjust="spacingAndGlyphs">licence</text><text x="76" y="14" textLength="22" lengthAdjust="spacingAndGlyphs">MIT</text></g>
+</svg>

@@ -1,7 +1,9 @@
 name: tests
 on:
   push:
+    paths-ignore: [README.md, 'LICENSE*', 'media/**']
   pull_request:
+    paths-ignore: [README.md, 'LICENSE*', 'media/**']
 permissions:
   contents: read
 jobs:

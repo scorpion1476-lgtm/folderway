@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/scorpion1476-lgtm/folderway/actions/workflows/test.yml"><img src="https://github.com/scorpion1476-lgtm/folderway/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="media/licence.svg" alt="Licence: MIT"></a>
 </p>
 
 <p align="center">
@@ -94,7 +95,7 @@ python3 folderway/scripts/move.py "My Project" list.csv
 
 ## Tested
 
-The tests run on Windows, Mac and Linux at every change: [see the results](https://github.com/scorpion1476-lgtm/folderway/actions). They cover the scripts. How well an AI follows the instructions depends on the AI. So far it was tried with Claude Code on a Mac.
+The tests run on Windows, Mac and Linux whenever the skill, its prompts or its tests change: [see the results](https://github.com/scorpion1476-lgtm/folderway/actions). They cover the scripts. How well an AI follows the instructions depends on the AI. So far it was tried with Claude Code on a Mac.
 
 ## Good to know
 
