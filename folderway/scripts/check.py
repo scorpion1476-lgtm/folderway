@@ -3,17 +3,21 @@
 
     python tools/check.py            check the structure
     python tools/check.py --status   show the state of steps, areas and records
-    python tools/check.py --index    build every _index.md again
+    python tools/check.py --index    build again: every _index.md, the folder picture in AGENTS.md, the file lists of the code map
+    python tools/check.py --layout   put the folder picture into an AGENTS.md that has none
     python tools/check.py --page     write overview.html, a page that anybody can open
     python tools/check.py --tokens   estimate how much each task reads, against the whole project
 """
 import argparse
+import ast
 import datetime
+import fnmatch
 import html
 import json
 import re
 import subprocess
 import sys
+import textwrap
 import urllib.parse
 from pathlib import Path
 
@@ -27,7 +31,17 @@ PARTS = ("Reads", "Does", "Writes", "Checked by")
 BUILT = "Built by `python tools/check.py --index`"
 TEXT = set(".md .txt .csv .tsv .json .yaml .yml .toml .ini .xml .html .css .js .jsx .ts .tsx .py .java .cs .go .rs .rb .php .c .h .cpp .swift .kt .sql .sh .ps1 .tex".split())
 NOISE = SKIP - {"archive", "templates", "raw", "reference"}
+CODE = set(".py .js .jsx .ts .tsx .vue .svelte .java .cs .go .rs .rb .php .c .h .cpp .swift .kt .sql .sh .ps1 .css".split())
 LIMIT = 8000        # tokens that one step may load, at about four letters each
+NOTE = 3000         # tokens that one note in memory/ or one card of the code map may have
+LINES = 60          # lines that the folder picture may have
+FEW = 14            # a folder with more folders inside than this has their names side by side
+MANY = 40           # and with more than this, only their number
+TOP = re.compile(r"<!-- layout: built by tools/check\.py --index(?:, without ([^>]*?))? -->\n")
+TOP_NEW, TOP_END = "<!-- layout: built by tools/check.py --index -->\n", "<!-- end of layout -->"
+FILES, FILES_END = "<!-- files: built by tools/check.py --index -->\n", "<!-- end of files -->"
+PASSING = NOISE | {"test-results", "coverage", "target", "obj"}         # made by programs, so never in the picture
+OWN = {"output/", "work/", "raw/", "references/", "essentials/", "notes.md"}        # said of many folders, so not one place that can be looked up
 
 
 def read(path):
@@ -106,6 +120,160 @@ def index(root):
         if not out.exists() or read(out) != body:
             with open(out, "w", encoding="utf-8", newline="\n") as f:
                 f.write(body)
+    if ours(root, "docs/map"):
+        for card, body in cards(root)[0].items():
+            write(card, body)
+    fresh = drawn(root)
+    if fresh is not None:
+        write(root / "AGENTS.md", fresh)
+
+
+def says(folder, known=None):
+    """What a folder says about itself: the first sentence of its README.md or CONTEXT.md, or the line of its card in the code map."""
+    for name in ("README.md", "CONTEXT.md"):
+        card = folder / name
+        if card.is_file():
+            body = re.sub(r"\A---\n.*?\n---\n", "", read(card), flags=re.S)
+            body = re.sub(r"^```.*?^```$", "", body, flags=re.S | re.M)
+            for line in body.split("\n"):
+                line = line.strip()
+                if line and line[0] not in "#|<!-`[*>=" and not line.startswith("One job:"):
+                    first = re.split(r"(?<=[.!?:])\s", line)[0].rstrip(".:")
+                    return first if len(first) <= 90 else first[:87].rsplit(" ", 1)[0] + " ..."
+    return (known or {}).get(folder, "")
+
+
+def picture(root, without=()):
+    """The folders as a tree, widest level first, so that a reader goes to the right place without searching."""
+    def inside(folder):
+        try:
+            return sorted((p for p in folder.iterdir() if p.is_dir() and not p.is_symlink() and not p.name.startswith((".", "_")) and p.name not in PASSING
+                           and p.relative_to(root).as_posix() not in without), key=lambda p: p.name.lower())
+        except OSError:
+            return []
+    known = {}
+    for card in sorted((root / "docs/map").glob("*/*.md")):
+        words = labels(read(card))
+        places = [x.strip().strip("`").rstrip("/") for x in words.get("covers", "").split(",") if x.strip()]
+        if places and words.get("about"):       # the first place is the one that the card is about
+            known.setdefault(root / places[0], words["about"])
+    tree, todo, count, crowded = {}, [root], 0, set()
+    while todo:
+        folder = todo.pop(0)
+        below = inside(folder)
+        if not below:
+            continue
+        if folder != root and (len(below) > FEW or count + len(below) > LINES):
+            tree[folder] = [p.name for p in below]
+            crowded.add(folder)
+            continue
+        tree[folder], count = below, count + len(below)
+        todo += below
+    out = []
+
+    def side_by_side(names, depth):
+        """The names of very many folders, on a few lines."""
+        if len(names) > MANY:
+            return ["  " * depth + f"{len(names)} folders"]
+        return textwrap.wrap(", ".join(names), 110, initial_indent="  " * depth, subsequent_indent="  " * depth, break_long_words=False, break_on_hyphens=False)
+
+    def draw(folder, depth):
+        for p in tree.get(folder) or []:
+            name, what = "  " * depth + p.name + "/", says(p, known)
+            out.append(f"{name:<34}{what}" if what else name)
+            if p in crowded:
+                out.extend(side_by_side(tree[p], depth + 1))
+            else:
+                draw(p, depth + 1)
+    draw(root, 0)
+    return "```text\n" + "\n".join(out) + "\n```\n"
+
+
+def drawn(root):
+    """AGENTS.md with a fresh folder picture, or None when it holds no place for one."""
+    start = root / "AGENTS.md"
+    body = read(start) if start.exists() else ""
+    m = TOP.search(body)
+    if not m or TOP_END not in body[m.end():]:
+        return None
+    without = [x.strip().strip("/") for x in (m.group(1) or "").split(",") if x.strip()]
+    end = body.index(TOP_END, m.end())
+    return body[:m.end()] + picture(root, without) + body[end:]
+
+
+def write(path, body):
+    if read(path) != body:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(body)
+
+
+def layout(root):
+    """Put the folder picture into an AGENTS.md that has none. Everything else in the file stays as it is."""
+    start = root / "AGENTS.md"
+    if not start.exists():
+        print("There is no AGENTS.md")
+        return 1
+    if drawn(root) is None:
+        body = read(start).rstrip("\n")
+        block = f"## Layout\n{TOP_NEW}{TOP_END}\n"
+        m = re.search(r"^## ", body, re.M)
+        write(start, body[:m.start()] + block + "\n" + body[m.start():] + "\n" if m else f"{body}\n\n{block}")
+    write(start, drawn(root))
+    print("AGENTS.md shows the folders.")
+    return 0
+
+
+def about(path):
+    """The first line that a code file says about itself."""
+    text, line = read(path), ""
+    if path.suffix == ".py":
+        try:
+            doc = (ast.get_docstring(ast.parse(text)) or "").strip().split("\n")
+            line = doc[0] if doc[0].endswith((".", ":", "?")) or len(doc) < 2 else f"{doc[0]} {doc[1].strip()}"
+        except (SyntaxError, ValueError):
+            pass
+    else:
+        m = re.search(r"^\s*(?:///?|--|/\*+|#(?!!)|<!--)\s*(.+?)\s*(?:\*/|-->)?$", "\n".join(text.split("\n")[:5]), re.M)
+        line = m.group(1) if m else ""
+    return line.replace("|", "/").replace("\u2014", "-").replace("\u2013", "-").strip() or "Says nothing about itself yet"
+
+
+def code(root):
+    """Every code file of the project, without what git ignores."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, encoding="utf-8", errors="replace")
+        found = [root / f for f in r.stdout.split("\0") if f] if r.returncode == 0 else list(everything(root))
+    except OSError:
+        found = list(everything(root))
+    names = (p.relative_to(root) for p in found if p.suffix.lower() in CODE and p.is_file() and not p.is_symlink() and p.name != "__init__.py")
+    return sorted({n.as_posix() for n in names if not n.parts[0].startswith(".") and n.as_posix() not in ("tools/check.py", "tools/map.py") and not PASSING & set(n.parts)})
+
+
+def cards(root):
+    """The code map: ({card: its new text}, code files that are on no card). A card names its places after "covers:"."""
+    base, new, seen = root / "docs/map", {}, set()
+    places = {}
+    for card in sorted(base.glob("*/*.md")):
+        given = [x.strip().strip("`").rstrip("/") for x in labels(read(card)).get("covers", "").split(",")]
+        if any(given):
+            places[card] = [x for x in given if x]
+    if not places:
+        return {}, []
+    files = code(root)
+    for card, given in places.items():
+        def close(f):       # the longest place that holds this file, so that a card for a subfolder takes it from the card above
+            return max((len(g) for g in given if f == g or f.startswith(g + "/") or ("*" in g and fnmatch.fnmatch(f, g))), default=-1)
+        mine = [f for f in files if close(f) >= 0 and close(f) >= max((len(g) for other, gs in places.items() if other != card for g in gs
+                                                                       if f == g or f.startswith(g + "/") or ("*" in g and fnmatch.fnmatch(f, g))), default=-1)]
+        seen.update(mine)
+        rows = "".join(f"| `{f}` | {about(root / f)} |\n" for f in mine)
+        block = f"{FILES}| File | What it does |\n|---|---|\n{rows}{FILES_END}"
+        body = read(card)
+        if FILES in body and FILES_END in body:
+            new[card] = body[:body.index(FILES)] + block + body[body.index(FILES_END) + len(FILES_END):]
+        else:
+            new[card] = body.rstrip("\n") + f"\n\n## Files\n{block}\n"
+    return new, [f for f in files if f not in seen]
 
 
 def state(p):
@@ -117,20 +285,34 @@ def state(p):
     return ("checked" if done and first.lower() == "pass" else "has a result" if done else "open"), done
 
 
+def later(step):
+    """The inputs of a step that changed after its result was written. The clock of the files is a hint, not proof."""
+    made = [(step / "output" / n).stat().st_mtime for n in results(step / "output")]
+    if not made:
+        return []
+    out = []
+    for target in re.findall(r"`([^`\s]+)`", section(read(step / "CONTEXT.md"), "Reads")):
+        f = step / target
+        files = [f / n for n in results(f)] if f.is_dir() else [f] if f.is_file() else []
+        if any(p.stat().st_mtime > max(made) + 2 for p in files):
+            out.append(target.replace("../", ""))
+    return out
+
+
 def overview(root):
     """The state of the work as short tables: (title, rows)."""
     steps = [(p, *state(p)) for g, p in working(root) if g == "stages"]
     areas = [(p, results(p / "work")) for g, p in working(root) if g == "areas"]
     out = []
     if steps:
-        out.append(("Steps", [(p.name, s, ", ".join(d)) for p, s, d in steps]))
+        out.append(("Steps", [(p.name, s, ", ".join(d) + (f". May be out of date: {', '.join(old)} changed later" if (old := later(p)) else "")) for p, s, d in steps]))
     if areas:
         out.append(("Areas", [(p.name, f"{len(d)} files", ", ".join(d[-3:])) for p, d in areas]))
     if ours(root, "records"):
         cards = [(p.parent.name, labels(read(p))) for p in sorted((root / "records").glob("*/CONTEXT.md"))]
         out.append(("Records", [(n, c.get("status", ""), c.get("about", "")) for n, c in cards]))
     if (root / "prompts").is_dir():
-        asked = sorted(p.name for p in (root / "prompts").glob("[0-9]*.md"))
+        asked = sorted(p.name for p in (root / "prompts").glob("[0-9]*.md") if not re.match(r"\d+[a-z]?-review-", p.name))      # a correction belongs to its task
         out.append(("Tasks", [(n, "has a report" if (root / "reports" / n).exists() else "no report yet", "") for n in asked]))
     return out
 
@@ -194,6 +376,34 @@ def broken(root, p, body):
     for target in re.findall(r"`([^`\s]+/[^`\s]*|[^`\s]+\.md)`", section(plain, "Reads")):
         if not ((p.parent / target).exists() or (root / target).exists()):
             yield target
+
+
+def astray(root, body):
+    """Places that the map names and that are not there. What a line says of a folder is looked for in the folders of that line too."""
+    for line in body.split("\n"):
+        said = [t for t in re.findall(r"`([^`\s]+)`", line) if not re.search(r"[*<>{}$|:\\]|\.\.\.", t) and not t.startswith(("/", "~", "-", "@"))]
+        said = [t for t in said if ("/" in t or t.endswith(".md")) and t not in OWN and not re.search(r"\d{4}-\d\d|^0*\d+-", t)]
+        near = [root] + [b for t in said for b in (root / t, (root / t).parent) if b.is_dir()]
+        for t in said:
+            if not any((b / t).exists() for b in near) and not any(next(b.glob(f"*/{t}"), None) for b in near[1:]):
+                yield t
+
+
+def finished(root):
+    """Extra working folders of git whose work is in the main folder already."""
+    def git(*a):
+        return subprocess.run(["git", "-C", str(root), *a], capture_output=True, encoding="utf-8", errors="replace")
+    try:
+        r = git("worktree", "list", "--porcelain")
+        if r.returncode:
+            return
+        for block in r.stdout.strip().split("\n\n")[1:]:
+            info = dict(x.split(" ", 1) for x in block.split("\n") if " " in x)
+            if "HEAD" in info and Path(info.get("worktree", "")).is_dir() and git("merge-base", "--is-ancestor", info["HEAD"], "HEAD").returncode == 0 \
+                    and git("rev-parse", "HEAD").stdout.strip() != info["HEAD"]:
+                yield Path(info["worktree"])
+    except OSError:
+        return
 
 
 def loaded(p, body):
@@ -267,12 +477,55 @@ def check(root):
         bad.append("CLAUDE.md does not point to AGENTS.md, so Claude never sees the map")
     for p in notes(root):
         name, body = p.relative_to(root).as_posix(), read(p)
-        if p.name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONTEXT.md") and len(body.splitlines()) > 80:
-            bad.append(f"{name} has {len(body.splitlines())} lines. Aim for 80 or fewer, and move content to the folder it belongs to")
+        m = TOP.search(body)
+        own = body[:m.start()] + body[body.index(TOP_END, m.end()):] if m and TOP_END in body[m.end():] else body       # the folder picture has a limit of its own
+        if p.name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONTEXT.md") and len(own.splitlines()) > 80:
+            bad.append(f"{name} has {len(own.splitlines())} lines. Aim for 80 or fewer, and move content to the folder it belongs to")
         count = body.count("[Fill in:")
         if count:
             bad.append(f"{name}: {count} to fill in or delete")
         bad += [f"{name} points to {t}, which is not there" for t in broken(root, p, body)]
+    if start.exists():
+        fresh = drawn(root)
+        if fresh is None:
+            bad.append("AGENTS.md does not show the folders, so each session has to search for them. Run tools/check.py --layout")
+        elif fresh != read(start):
+            bad.append("AGENTS.md shows old folders. Run tools/check.py --index")
+        said = re.sub(r"^## Names[ \t]*\n.*?(?=^## |\Z)", "", read(start), flags=re.M | re.S)
+        m = TOP.search(said)
+        said = said[:m.start()] + said[said.index(TOP_END, m.end()):] if m and TOP_END in said[m.end():] else said
+        routes = read(root / "CONTEXT.md") if (root / "CONTEXT.md").exists() else ""
+        for name, text in (("AGENTS.md", said), ("CONTEXT.md", routes)):
+            bad += [f"{name} names {t}, which is not there" for t in dict.fromkeys(astray(root, text))]
+        for p in sorted(root.iterdir()):
+            if p.is_dir() and not p.is_symlink() and not p.name.startswith((".", "_")) and p.name not in PASSING and f"`{p.name}/" not in said + routes and not says(p):
+                bad.append(f"{p.name}/ is explained nowhere. Give it a line in AGENTS.md, or a README.md whose first sentence says what it is")
+    for shelf in ("reference", "shared"):
+        card = root / shelf / "README.md"
+        if card.exists():
+            listed = read(card)
+            bad += [f"{shelf}/{p.name} is not in {shelf}/README.md" for p in sorted((root / shelf).iterdir()) if p.name != "README.md" and not p.name.startswith(".") and p.name not in listed]
+    if ours(root, "memory"):
+        bad += [f"memory/{p.name} is about {weight(p):,} tokens. Aim for {NOTE:,}: shorten it, and move what is over to archive/" for p in sorted((root / "memory").glob("*.md"))
+                if p.name not in ("_index.md", "README.md") and weight(p) > NOTE]
+    if ours(root, "docs/map"):
+        new, lost = cards(root)
+        if not new and any(p.name != "_index.md" for p in (root / "docs/map").glob("*/*.md")):
+            bad.append("No card of docs/map says which code it covers, so nobody can see what is missing. Add covers: at the top of the cards")
+        old = [c.relative_to(root).as_posix() for c, body in new.items() if body != read(c)]
+        if old:
+            bad.append(f"The code map is old: {', '.join(old[:5])}{' and more' if len(old) > 5 else ''}. Run tools/check.py --index")
+        if lost:
+            where = {}
+            for f in lost:
+                place = "/".join(f.split("/")[:-1][:3]) or "the top folder"
+                where[place] = where.get(place, 0) + 1
+            most = sorted(where.items(), key=lambda x: -x[1])
+            bad.append(f"{len(lost)} code files are on no card of docs/map: " + ", ".join(f"{k} ({n})" for k, n in most[:8]) + (" and more" if len(most) > 8 else "") + ". Add the folder after covers: in a card")
+        bad += [f"{c.relative_to(root).as_posix()} is about {len(body) // 4:,} tokens. Aim for {LIMIT:,}: give a part of its files a card of their own" for c, body in new.items() if len(body) // 4 > LIMIT]
+    left = [p.relative_to(root).as_posix() if root in p.parents else str(p) for p in finished(root)]
+    if left:
+        bad.append(f"{len(left)} extra working folders are finished and still there: {', '.join(left[:6])}{' and more' if len(left) > 6 else ''}. Keep their reports, then git worktree remove")
     seen = []
     for group, p in working(root):
         name, card = p.relative_to(root).as_posix(), p / "CONTEXT.md"
@@ -326,6 +579,7 @@ def main():
     p.add_argument("folder", nargs="?", default=str(Path(__file__).resolve().parent.parent))
     p.add_argument("--status", action="store_true")
     p.add_argument("--index", action="store_true")
+    p.add_argument("--layout", action="store_true")
     p.add_argument("--page", action="store_true")
     p.add_argument("--tokens", action="store_true")
     args = p.parse_args()
@@ -334,6 +588,8 @@ def main():
         index(root)
         print("Lists built.")
         return 0
+    if args.layout:
+        return layout(root)
     if args.tokens:
         return tokens(root)
     if args.page:

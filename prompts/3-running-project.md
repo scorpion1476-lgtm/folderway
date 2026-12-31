@@ -14,7 +14,7 @@ This project is in use, so nothing that works today may change.
 2. Show me the list of files you would add, and wait for my yes.
 3. Then add only what is missing. Do not overwrite, move, rename or delete any of my files. Do not change code, settings or data. Do not start, stop or restart anything, and do not commit or push. The only existing file you may add lines to is .gitignore.
 4. Fill in the new files from what is really in the project. Where you do not know something, ask me or leave it marked as open. Do not guess.
-5. If I already have a CLAUDE.md or AGENTS.md, leave it as it is and show me the lines you suggest for it.
+5. If I already have a CLAUDE.md or AGENTS.md, leave it as it is and show me the lines you suggest for it. Suggest the picture of the folders as well, and add it only after my yes.
 6. Prove that my files are unchanged: compare them before and after. Then run the skill's own check.
 7. If some files belong somewhere else, give me a list with the old place, the new place, the reason and what points to them. Move nothing now. That is a separate job.
 

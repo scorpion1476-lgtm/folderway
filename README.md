@@ -25,7 +25,7 @@ It is a skill for Claude Code, Codex and other AI tools that read `SKILL.md`. It
 
 ## What you get
 
-- **One map.** `AGENTS.md` says what the project is and where things are. `CLAUDE.md` and `GEMINI.md` only point to it.
+- **One map.** `AGENTS.md` says what the project is and where things are, with a picture of the folders. The AI sees that a file is two folders down and goes there, without searching. The picture is drawn from the real folders, and the checker tells you when it is old. `CLAUDE.md` and `GEMINI.md` only point to it.
 - **A second brain.** Facts, decisions, rules and results are written down, each in its own place, and the next session starts from them. Choose the memory, and the AI also looks in the original text when a note lacks a detail, before it says that something is not known.
 - **Fewer tokens.** Each task names what to read and what to leave out. One command estimates how much each task reads in your own project.
 - **One AI for all the steps.** It follows numbered folders, and a person or a new session checks each result. No new agent for every step.
@@ -33,7 +33,7 @@ It is a skill for Claude Code, Codex and other AI tools that read `SKILL.md`. It
 - **Only the parts you need.** Steps, areas of work, records, knowledge, a memory, a brand library, a map of teams, a map of code. Pick one or several.
 - **Nothing overwritten.** In a project that already exists, the set-up only adds what is missing.
 - **Safe rearranging.** You see every planned move first. After your yes it makes a backup, moves everything or nothing, compares every file, and can undo the moves.
-- **A checker.** It finds dead links, open questions, missing parts and password files in git.
+- **A checker.** It finds dead links, places on the map that are not there, folders that nobody explained, code that is missing on the code map, notes that grew too long, open questions and password files in git.
 - **A page for everybody.** One command writes a page that shows how far the work is. It opens in any browser.
 
 ```text
@@ -110,6 +110,12 @@ python3 tools/check.py --status
 python3 tools/check.py --page
 python3 tools/check.py --tokens
 
+# after a folder was added, moved or renamed: draw the map again
+python3 tools/check.py --index
+
+# put the folder picture into an AGENTS.md that you already had
+python3 tools/check.py --layout
+
 # show what a list with the columns old,new,why would move. Add --apply to do it
 python3 folderway/scripts/move.py "My Project" list.csv
 
@@ -128,11 +134,13 @@ The tests run on Windows, Mac and Linux whenever the skill, its prompts or its t
 - Undo puts the files back. Texts that were corrected after the move come from the backup.
 - It does not search Word, Excel or PDF files for links to moved files.
 - The memory is only as good as what is written into it. Ask the AI to file what matters before you close a session.
+- That less reading gives better results is likely, but not proven. The [paper behind the method](https://arxiv.org/abs/2603.16021) says that no controlled comparison has been made, and that it was tried with one family of models.
+- `--status` says when an input changed after a result was made. It goes by the time of the files, so after a copy or a download it can be mistaken.
 - It is not made for many people changing the same file at the same moment.
 
 ## Credit
 
-Folderway follows the [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott, and the open templates of [icm-architect](https://github.com/RinDig/icm-architect). That project also builds and restructures workspaces, and is worth a look. The fresh check of a result and the place for proposed rules follow ideas in [agentless](https://github.com/RinDig/agentless). Folderway is separate from these projects and not connected to their authors.
+Folderway follows the [Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott, and the open templates of [icm-architect](https://github.com/RinDig/icm-architect). That project also builds and restructures workspaces, and is worth a look. The fresh check of a result and the place for proposed rules follow ideas in [agentless](https://github.com/RinDig/agentless). The folder picture in the map follows advice that Jake Van Clief gives in [a video about design systems](https://www.youtube.com/watch?v=pdoSAWWCDO8). His videos on [the ICM Architect](https://www.youtube.com/watch?v=WvBtBy011Ww) and on [work in one folder](https://www.youtube.com/watch?v=KLRIjQHptxo) shaped the questions in `CONTEXT.md` and the rule that folders point one way. Folderway is separate from these projects and not connected to their authors.
 
 The film was made on one Mac. The voice (Qwen3-TTS) and the music (ACE-Step) come from open models. The pictures are animated graphics.
 

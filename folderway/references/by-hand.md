@@ -19,8 +19,9 @@ Make the same files by hand, with the file tools.
 | Brand | `brand/`: logos, pictures, icons, starters, and how our work looks | Make something in our look; `brand/`; its `CONTEXT.md`; the picture files, until one is chosen |
 | Code | `docs/map/`: the main parts of the code, and what else moves | Change the code; `docs/map/effects.md`; the cards it names; cards not affected |
 
-6. Knowledge also gets the empty folders `essentials`, `concepts`, `claims`, `plans` and `sources/raw`. Memory gets `raw`. Brand gets `logos`, `pictures`, `icons` and `starters` in `brand/`. Organisation gets `patterns`. Code gets `docs/map/things` and `docs/map/actions`. Write each `_index.md` as a table with name, type, status and about.
-7. Add to `.gitignore` the lines that are missing: `.env`, `.env.*`, `!.env.example`, `*.pem`, `*.key`, `.DS_Store`, `Thumbs.db`, `__pycache__/`, `/reference/`, `.claude/settings.local.json`, and `memory/raw/` when memory was chosen.
-8. Never overwrite a file that exists. Write text as UTF-8.
+6. Under Layout in `AGENTS.md`, draw the folders as a tree between the two marks: one line for each folder, two spaces for each level, and a few words about what is in it. Folders only, 60 lines at most, and without what programs make, such as `node_modules`. Draw it again whenever a folder is added, moved or renamed.
+7. Knowledge also gets the empty folders `essentials`, `concepts`, `claims`, `plans` and `sources/raw`. Memory gets `raw`. Brand gets `logos`, `pictures`, `icons` and `starters` in `brand/`. Organisation gets `patterns`. Code gets `docs/map/things` and `docs/map/actions`. Write each `_index.md` as a table with name, type, status and about.
+8. Add to `.gitignore` the lines that are missing: `.env`, `.env.*`, `!.env.example`, `*.pem`, `*.key`, `.DS_Store`, `Thumbs.db`, `__pycache__/`, `/reference/`, `.claude/settings.local.json`, and `memory/raw/` when memory was chosen.
+9. Never overwrite a file that exists. Write text as UTF-8.
 
-Then check by hand: no `{{` or `[Fill in:` is left without a reason, every path under Reads exists, every step and area has the parts Reads, Does, Writes and Checked by, `AGENTS.md` and each `CONTEXT.md` stay within 80 lines, `CLAUDE.md` holds only `@AGENTS.md`, and no password file is in git.
+Then check by hand: no `{{` or `[Fill in:` is left without a reason, every path under Reads exists, every step and area has the parts Reads, Does, Writes and Checked by, `AGENTS.md` and each `CONTEXT.md` stay within 80 lines without the picture, the picture matches the folders, every place that `AGENTS.md` and `CONTEXT.md` name exists, `reference/README.md` names everything in that folder, `CLAUDE.md` holds only `@AGENTS.md`, and no password file is in git.

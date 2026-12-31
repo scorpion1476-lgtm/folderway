@@ -79,6 +79,7 @@ def wanted(root, args):
         routes += [KINDS[k][1].format(area=a[:1].upper() + a[1:], slug=s) for a, s in areas] if k == "areas" else [KINDS[k][1]]
     fill = {"NAME": args.name or root.name, "ABOUT": args.about or "[Fill in: what this project is for, in one or two sentences]",
             "WHERE": "".join(KINDS[k][0] + "\n" for k in kinds), "ROUTES": "".join(r + "\n" for r in routes),
+            "CODEFILE": ", or a code file" if "code" in kinds else "",
             "MEMORY": "`memory/`, by the rules in its `README.md`" if "memory" in kinds else "the record, note or file it belongs to"}
 
     def put(body, **more):
@@ -157,6 +158,7 @@ def setup(root, args):
         print(f"\n{' and '.join(old_rules)} was there before and stays as it is. Suggest these lines:")
         if "AGENTS.md" in old_rules:
             print("In AGENTS.md: Start with `CONTEXT.md`: it says where each kind of task goes and what to read for it.")
+            print("To show the folders in it: python tools/check.py --layout   (adds one part and changes nothing else)")
         if "CLAUDE.md" in old_rules:
             print("In CLAUDE.md: @AGENTS.md   (after checking that the two do not say different things)")
     if args.dry_run:

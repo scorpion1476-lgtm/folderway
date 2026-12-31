@@ -2,7 +2,7 @@
 
 For a person who wants files rearranged, not only new ones added. Nothing is moved before they have seen the list and said yes.
 
-1. **Look, and touch nothing.** List the folders. For each: what it is, when it was last changed, and what points to it.
+1. **Look, and touch nothing.** List the folders, two or three levels down. For each: what it is, when it was last changed, and what points to it.
 2. **Find the shape that is already there.** Most untidy folders hold a real sequence, a set of records or areas of work. Bring it out. Do not press another one on it.
 3. **Give every file one role:**
 
@@ -22,5 +22,5 @@ For a person who wants files rearranged, not only new ones added. Nothing is mov
 6. **Pick the moment.** Other people, open files and running programs can be in the way. Ask whether now is a good time, and do not stop anything yourself.
 7. **Move:** the same command with `--apply`. It makes a backup beside the project, moves all or nothing, compares every file, and writes a record in `decisions/`. Start with a small group that nothing else points to. Without Python: back up by hand, copy, compare size and content, and only then remove the old one.
 8. **Correct what points to the old places,** from the list that the command printed, and nothing else.
-9. **Prove it:** run the project's own tests or open what people use every day, then `python3 tools/check.py`. If something broke, put it back: the same command with the record from `decisions/` and `--undo`. Texts that were changed after the move come from the backup.
+9. **Prove it:** draw the folder picture and the lists again with `python3 tools/check.py --index`, run the project's own tests or open what people use every day, then `python3 tools/check.py`. If something broke, put it back: the same command with the record from `decisions/` and `--undo`. Texts that were changed after the move come from the backup.
 10. **Report** what moved, what stayed and why, and where the backup is. The person deletes the backup, not you.
