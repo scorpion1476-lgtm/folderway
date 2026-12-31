@@ -33,6 +33,7 @@ KINDS = {
 }
 EMPTY = {"knowledge": ["knowledge/essentials", "knowledge/concepts", "knowledge/claims", "knowledge/plans", "knowledge/sources/raw"],
          "memory": ["memory/raw"], "organisation": ["patterns"], "brand": ["brand/logos", "brand/pictures", "brand/icons", "brand/starters"], "code": ["docs/map/things", "docs/map/actions"]}
+JUNK = {".DS_Store", "Thumbs.db", "desktop.ini"}        # left behind when somebody opens a folder on a Mac or in Windows
 
 
 def checker():
@@ -88,7 +89,7 @@ def wanted(root, args):
     files = {}
     for part in ["core"] + [k for k in kinds if k not in ("steps", "areas")]:
         for p in sorted((ASSETS / part).rglob("*")):
-            if p.is_file():
+            if p.is_file() and p.name not in JUNK:
                 files[p.relative_to(ASSETS / part).as_posix()] = put(p.read_text(encoding="utf-8"))
     for i, (_, s) in enumerate(stages, 1):
         before = f"`../{i - 1:02d}-{stages[i - 2][1]}/output/`" if i > 1 else "`../../reference/`, only the files for this run"
